@@ -1,0 +1,65 @@
+name: Winget
+
+# Asks winget to list a version that is already public.
+# By hand only, until the first version of Askewly.FuelLight is in winget:
+# komac can only add a version to a package that is there.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version without the v, for example 0.4.0"
+        required: true
+        type: string
+      submit:
+        description: "Open the pull request in microsoft/winget-pkgs (off: only show the files)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  KOMAC_VERSION: "2.17.2"
+  # Of komac-<version>-x86_64-unknown-linux-gnu.tar.gz, from the SHA256SUMS of that release
+  KOMAC_SHA256: "b03b020eec98acfb0b53e284a6e21815b884be33de6785b97e7a120f0e748966"
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get komac
+        run: |
+          file="komac-${KOMAC_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          curl -fsSL -o "$file" "https://github.com/russellbanks/Komac/releases/download/v${KOMAC_VERSION}/$file"
+          echo "${KOMAC_SHA256}  $file" | sha256sum --check
+          tar -xzf "$file"
+          ./komac --version
+
+      - name: Check that the installer is public
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          curl -fsSIL -o /dev/null "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/Fuel-Light-x64-setup.exe"
+
+      - name: Make the files, and send them if asked
+        env:
+          VERSION: ${{ inputs.version }}
+          # A classic token with public_repo. Fine-grained tokens cannot open the pull request
+          GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          KOMAC_CREATED_WITH: "Fuel Light release"
+          KOMAC_CREATED_WITH_URL: "https://github.com/${{ github.repository }}"
+        run: |
+          if [ "${{ inputs.submit }}" = "true" ]; then how="--submit"; else how="--dry-run"; fi
+          ./komac update Askewly.FuelLight \
+            --version "$VERSION" \
+            --urls "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/Fuel-Light-x64-setup.exe" \
+            --release-notes-url "https://github.com/${GITHUB_REPOSITORY}/releases/tag/v${VERSION}" \
+            --output manifests \
+            $how
+
+      - name: Show the files
+        if: always()
+        run: |
+          find manifests -type f -print -exec cat {} \; 2>/dev/null || true
