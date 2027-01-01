@@ -1,9 +1,9 @@
 name: Winget
 
-# Asks winget to list a version that is already public.
-# By hand only, until the first version of Askewly.FuelLight is in winget:
-# komac can only add a version to a package that is there.
+# Asks winget to list a version that is already public: by itself when a release is published, or by hand.
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       version:
@@ -27,6 +27,10 @@ env:
 jobs:
   submit:
     runs-on: ubuntu-latest
+    if: ${{ !github.event.release.prerelease }}
+    env:
+      TAG: ${{ github.event.release.tag_name || format('v{0}', inputs.version) }}
+      SUBMIT: ${{ github.event_name == 'release' || inputs.submit }}
 
     steps:
       - name: Get komac
@@ -38,28 +42,29 @@ jobs:
           ./komac --version
 
       - name: Check that the installer is public
-        env:
-          VERSION: ${{ inputs.version }}
         run: |
-          curl -fsSIL -o /dev/null "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/Fuel-Light-x64-setup.exe"
+          curl -fsSIL -o /dev/null "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Fuel-Light-x64-setup.exe"
 
       - name: Make the files, and send them if asked
         env:
-          VERSION: ${{ inputs.version }}
-          # A classic token with public_repo. Fine-grained tokens cannot open the pull request
+          # A classic token with public_repo, until 2027-12-31. Fine-grained tokens cannot open the pull request
           GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
           KOMAC_CREATED_WITH: "Fuel Light release"
           KOMAC_CREATED_WITH_URL: "https://github.com/${{ github.repository }}"
         run: |
-          if [ "${{ inputs.submit }}" = "true" ]; then how="--submit"; else how="--dry-run"; fi
-          ./komac update Askewly.FuelLight \
-            --version "$VERSION" \
-            --urls "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/Fuel-Light-x64-setup.exe" \
-            --release-notes-url "https://github.com/${GITHUB_REPOSITORY}/releases/tag/v${VERSION}" \
-            --output manifests \
-            $how
-
-      - name: Show the files
-        if: always()
-        run: |
-          find manifests -type f -print -exec cat {} \; 2>/dev/null || true
+          set -o pipefail
+          update() {
+            ./komac update Askewly.FuelLight \
+              --version "${TAG#v}" \
+              --urls "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Fuel-Light-x64-setup.exe" \
+              --release-notes-url "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}" \
+              "$@"
+          }
+          update --dry-run | tee files.txt
+          # komac copies the release notes into the files. The policy check of winget takes the ESET
+          # in "reset" for the antivirus brand and sends the request to a person.
+          if grep -n -i reset files.txt; then
+            echo '::error::The files have the word "reset". Change the release notes, then run this by hand with submit on.'
+            exit 1
+          fi
+          if [ "$SUBMIT" = "true" ]; then update --submit; fi
