@@ -41,7 +41,7 @@ I run Claude Code and Codex side by side every day, and the answer to "do I have
 - **Claude panel**: a Claude Code login
 - **Gemini panel** (off by default): a Gemini CLI login
 
-> **macOS / Linux**: not supported. The Rust/Tauri side is mostly portable, but the Windows-only pieces (NSIS+MSI bundle, `tauri-plugin-autostart` LaunchAgent path, `%APPDATA%` config dir) need rework. PRs welcome.
+> **macOS / Linux**: not supported. The Rust/Tauri side is mostly portable, but the Windows-only pieces (the measuring for the PC strip, NSIS+MSI bundle, `tauri-plugin-autostart` LaunchAgent path, `%APPDATA%` config dir) need rework. PRs welcome.
 
 ## Install
 
@@ -197,10 +197,14 @@ tauri-poc/
         ├── codex.rs        # ChatGPT usage fetch
         ├── claude.rs       # Claude usage fetch
         ├── claude_cache.rs # last Claude readings, pauses after a 429
+        ├── gemini.rs       # Gemini usage fetch
         ├── orca.rs         # account selected in Orca, and its Claude reading
         ├── pc.rs           # how busy the PC is: from the file of another program, or measured
         ├── meter.rs        # measures it
-        └── update.rs       # looks for new versions and installs them
+        ├── update.rs       # looks for new versions and installs them
+        └── widget_core.rs  # small helpers for the percentages
+site/                      # widget.askewly.com; runs the renderer above in the browser
+.github/workflows/         # builds a release from a tag, and asks winget to list it
 ```
 
 ## License
