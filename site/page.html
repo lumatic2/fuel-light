@@ -40,7 +40,7 @@
         <header class="top">
           <a class="name" href="./"><img src="{{root}}icon.png" width="32" height="32" alt="" /><span>{{name}}</span></a>
           <nav>
-            <a href="https://github.com/lumatic2/fuel-light">GitHub</a>
+            <a class="github" href="https://github.com/lumatic2/fuel-light" aria-label="GitHub"><img src="{{root}}github.svg" width="32" height="32" alt="" /><span>GitHub</span></a>
             <a href="{{otherPage}}" lang="{{otherLanguage}}" hreflang="{{otherLanguage}}">{{otherName}}</a>
           </nav>
         </header>
@@ -49,7 +49,7 @@
           <p>{{lede}}</p>
           <div class="actions">
             <a class="button" href="{{setup}}"><span>{{download}}</span></a>
-            <a class="button button--second" href="#agent"><span>{{agentLink}}</span></a>
+            <a class="button button--second" href="#install"><span>{{waysTitle}}</span></a>
           </div>
           <small>{{small}}</small>
         </section>
@@ -67,15 +67,26 @@
         </div>
       </div>
 
-      <section class="agent" id="agent">
-        <h2>{{agentTitle}}</h2>
-        <p>{{agentText}}</p>
-        <div class="terminal">
-          <p id="prompt">{{prompt}}</p>
-        </div>
-        <div class="actions">
-          <button class="button" id="copy" type="button" data-done="{{copied}}"><span>{{copy}}</span></button>
-          <a class="button button--second" href="{{root}}install.md"><span>{{steps}}</span></a>
+      <section class="install" id="install">
+        <h2>{{waysTitle}}</h2>
+        <div class="ways">
+          <div class="way">
+            <h3>{{wingetTitle}}</h3>
+            <p>{{wingetText}}</p>
+            <div class="terminal"><p>winget install Askewly.FuelLight</p></div>
+            <div class="actions">
+              <button class="button copy" type="button" data-done="{{copied}}"><span>{{copy}}</span></button>
+            </div>
+          </div>
+          <div class="way">
+            <h3>{{agentTitle}}</h3>
+            <p>{{agentText}}</p>
+            <div class="terminal"><p>{{prompt}}</p></div>
+            <div class="actions">
+              <button class="button copy" type="button" data-done="{{copied}}"><span>{{copy}}</span></button>
+              <a class="button button--second" href="{{root}}install.md"><span>{{steps}}</span></a>
+            </div>
+          </div>
         </div>
       </section>
 

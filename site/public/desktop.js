@@ -206,21 +206,23 @@ follow();
 byId('tray').addEventListener('click', () => showWidget(widget.hidden));
 byId('closeSettings').addEventListener('click', () => { settingsWindow.hidden = true; });
 
-// ---- the sentence for agents
+// ---- what can be copied
 
-const copyLabel = byId('copy').firstElementChild;
-const copyWord = copyLabel.textContent;
-let copiedTimer;
-byId('copy').addEventListener('click', async ({ currentTarget: button }) => {
-  const sentence = byId('prompt');
-  try {
-    await navigator.clipboard.writeText(sentence.textContent);
-  } catch {
-    // The browser doesn't allow it. Selected, the sentence can be copied by hand.
-    getSelection().selectAllChildren(sentence);
-    return;
-  }
-  copyLabel.textContent = button.dataset.done;
-  clearTimeout(copiedTimer);
-  copiedTimer = setTimeout(() => { copyLabel.textContent = copyWord; }, 2000);
-});
+for (const button of document.querySelectorAll('.copy')) {
+  const label = button.firstElementChild;
+  const word = label.textContent;
+  const sentence = button.closest('.way').querySelector('.terminal p');
+  let timer;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(sentence.textContent);
+    } catch {
+      // The browser doesn't allow it. Selected, the sentence can be copied by hand.
+      getSelection().selectAllChildren(sentence);
+      return;
+    }
+    label.textContent = button.dataset.done;
+    clearTimeout(timer);
+    timer = setTimeout(() => { label.textContent = word; }, 2000);
+  });
+}
