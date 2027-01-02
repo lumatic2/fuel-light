@@ -47,6 +47,8 @@ I run Claude Code and Codex side by side every day, and the answer to "do I have
 
 Download and run [Fuel-Light-x64-setup.exe](https://github.com/lumatic2/fuel-light/releases/latest/download/Fuel-Light-x64-setup.exe) (4 MB). It installs for your user account only, so it needs no administrator rights. The [releases](https://github.com/lumatic2/fuel-light/releases) also have an MSI, which installs for all users.
 
+It is in winget, too: `winget install Askewly.FuelLight`. New versions arrive there some days later.
+
 Until v0.2.2 this was the AI Usage Widget. The installer replaces it and keeps your settings.
 
 > **Windows SmartScreen**: the installer is **not code-signed**, so Windows may show *"Windows protected your PC"*. **More info** → **Run anyway** starts it. [Check the download](#from-the-command-line) if you want to know that it was built from this repository.
@@ -70,10 +72,16 @@ Start-Process "$env:LOCALAPPDATA\Fuel Light\fuel-light.exe"
 
 Without the GitHub CLI, compare `(Get-FileHash $setup).Hash` with the SHA-256 that the release page shows next to the file.
 
+Or install it with winget, which gets new versions some days later, and start it with the last line above:
+
+```powershell
+winget install --id Askewly.FuelLight --exact --accept-source-agreements --accept-package-agreements
+```
+
 | | |
 |---|---|
 | Check | `(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Fuel Light').DisplayVersion` |
-| Update | The same commands again. Settings and place stay |
+| Update | The same commands again, or `winget upgrade --id Askewly.FuelLight`. Settings and place stay |
 | Uninstall | `Start-Process "$env:LOCALAPPDATA\Fuel Light\uninstall.exe" -ArgumentList '/S' -Wait`. The settings stay in `%APPDATA%\com.lumatic2.ai-usage-widget` |
 
 On its first start the widget says what it reads and asks whether to go on, then which panels to show. That is for the person at the PC to answer; before that, nothing is read. It then reads the logins of Claude Code and Codex on this PC to ask Anthropic and OpenAI for the limits; [Security](#security) says what it does with them. From then on it starts with Windows; its settings switch that off.
