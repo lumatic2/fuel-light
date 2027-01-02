@@ -109,13 +109,13 @@ h1 { filter: var(--crisp,) drop-shadow(var(--dot) var(--dot) #1d1745) drop-shado
 .button:hover { filter: brightness(1.1); }
 .button:active { translate: 0 var(--dot); filter: brightness(.92); }
 
-.dialog, .terminal, .window {
+.terminal, .window {
   border: 12px solid;
   border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' shape-rendering='crispEdges'%3E%3Cpath fill='%230c0a1c' d='M2 0H7V1H8V2H9V7H8V8H7V9H2V8H1V7H0V2H1V1H2Z'/%3E%3Cpath fill='%23fff1d8' d='M2 1H7V2H8V7H7V8H2V7H1V2H2Z'/%3E%3Cpath fill='%231d1a3c' d='M2 2H7V7H2Z'/%3E%3C/svg%3E") 3 fill / 12px stretch;
   background: #1d1a3c padding-box;
 }
 
-/* ---- the story: a desktop that stays, and what passes over it */
+/* ---- the story: a desktop on which a day goes by */
 
 .story {
   --widget: 410px;
@@ -124,7 +124,7 @@ h1 { filter: var(--crisp,) drop-shadow(var(--dot) var(--dot) #1d1745) drop-shado
   /* A widget that was put lower must not hang out of the picture. */
   overflow: clip;
   grid-template-columns: [full-start] minmax(5%, 1fr) [text-start] minmax(0, 726px) [text-end] 64px [widget-start] var(--widget) [widget-end] minmax(5%, 1fr) [full-end];
-  grid-template-rows: repeat(5, auto);
+  grid-template-rows: auto auto;
 }
 
 .scene {
@@ -179,22 +179,8 @@ h1 { filter: var(--crisp,) drop-shadow(var(--dot) var(--dot) #1d1745) drop-shado
 /* The page of the widget is a dark one: with another scheme it would get a white ground. */
 .pinned iframe { display: block; width: 100%; border: 0; color-scheme: dark; }
 
-.fact {
-  z-index: 1;
-  grid-column: text-start / text-end;
-  display: flex;
-  align-items: center;
-  min-height: 100vh;
-}
-
-.fact:nth-of-type(2) { grid-row: 3; }
-.fact:nth-of-type(3) { grid-row: 4; }
-.fact:nth-of-type(4) { grid-row: 5; }
-
-.dialog { position: relative; max-width: 620px; padding: 16px 24px 28px; }
-
 /* There is more below. */
-.dialog::after, .story::after {
+.story::after {
   content: "";
   width: 28px;
   height: 16px;
@@ -204,10 +190,7 @@ h1 { filter: var(--crisp,) drop-shadow(var(--dot) var(--dot) #1d1745) drop-shado
 }
 
 @keyframes nod { 50% { translate: 0 8px; } }
-.dialog::after { position: absolute; right: 16px; bottom: 8px; }
 .story::after { z-index: 1; grid-area: 2 / full-start / auto / full-end; align-self: end; justify-self: center; margin-bottom: 140px; }
-.dialog p { text-wrap: balance; }
-.dialog h2 { margin-bottom: 14px; }
 
 .window { position: absolute; top: 0; right: calc(100% + 16px); width: 426px; }
 .window iframe { height: 520px; }
@@ -253,8 +236,9 @@ h1 { filter: var(--crisp,) drop-shadow(var(--dot) var(--dot) #1d1745) drop-shado
 
 /* ---- the rest */
 
-.install, .notes, footer { width: min(90%, 1200px); margin-inline: auto; }
-.install { padding-block: 120px 96px; }
+.features, .install, .notes, footer { width: min(90%, 1200px); margin-inline: auto; }
+.features { padding-top: 88px; }
+.install { padding-block: 104px 96px; }
 /* Side by side, with the boxes and the buttons of both at one height. */
 .ways { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); column-gap: 40px; margin-top: 32px; }
 .way { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
@@ -266,11 +250,13 @@ h1 { filter: var(--crisp,) drop-shadow(var(--dot) var(--dot) #1d1745) drop-shado
 .way .actions { margin-top: 20px; }
 
 .notes { padding-bottom: 96px; }
-.notes dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 40px; margin-top: 32px; }
-.notes dl div { padding-top: 20px; border-top: var(--dot) solid #3a3270; }
-.notes dt { margin-bottom: 10px; text-wrap: balance; }
-.notes dt, .way h3 { font-size: 24px; font-size: round(24px, 12 * var(--px)); line-height: 1.4; }
-.notes dd { color: var(--dim); text-wrap: pretty; }
+.notes .columns { margin-top: 32px; }
+.columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 40px; }
+.features .columns { grid-template-columns: repeat(4, 1fr); }
+.columns div { padding-top: 20px; border-top: var(--dot) solid #3a3270; }
+dt { margin-bottom: 10px; text-wrap: balance; }
+dt, .way h3 { font-size: 24px; font-size: round(24px, 12 * var(--px)); line-height: 1.4; }
+dd { color: var(--dim); text-wrap: pretty; }
 
 footer {
   display: flex;
@@ -288,13 +274,17 @@ footer img { image-rendering: auto; }
   :root { --headline: 108px; }
   :root:lang(en) { --headline: 96px; }
   .story { grid-template-columns: [full-start] minmax(5%, 1fr) [text-start] minmax(0, 960px) [text-end] 80px [widget-start] var(--widget) [widget-end] minmax(5%, 1fr) [full-end]; }
-  .install, .notes, footer { width: 1450px; }
+  .features, .install, .notes, footer { width: 1450px; }
 }
 
 @media (max-width: 1279px) {
   :root { --headline: 60px; }
   :root:lang(en) { --headline: 60px; }
   .story { grid-template-columns: [full-start] minmax(4%, 1fr) [text-start] minmax(0, 726px) [text-end] 32px [widget-start] var(--widget) [widget-end] minmax(4%, 1fr) [full-end]; }
+}
+
+@media (max-width: 1279px) {
+  .features .columns { grid-template-columns: 1fr 1fr; }
 }
 
 /* Narrower, the address in the sentence for agents would break. */
@@ -308,7 +298,8 @@ footer img { image-rendering: auto; }
   :root:lang(en) { --headline: min(60px, 9.4vw); }
   .story {
     grid-template-columns: [full-start] 16px [text-start widget-start] minmax(0, 1fr) [text-end widget-end] 16px [full-end];
-    grid-template-rows: auto auto var(--widget-height, 480px) repeat(3, auto);
+    grid-template-rows: auto auto var(--widget-height, 480px);
+    padding-bottom: 60px;
   }
   .top { min-height: 68px; }
   /* The first screen ends with the widget. */
@@ -319,18 +310,12 @@ footer img { image-rendering: auto; }
   .hero p { margin: 20px 0; }
   .button { min-height: 54px; font-size: 20px; font-size: round(20px, 12 * var(--px)); padding-inline: 8px; }
   .pinned { grid-area: 3 / widget-start / -1 / widget-end; top: 8px; margin-inline: -12px; }
-  /* As in a game: one box after the other at the bottom of the screen. */
-  .fact { z-index: 3; align-items: flex-end; pointer-events: none; }
-  .fact .dialog { position: sticky; bottom: 56px; width: 100%; pointer-events: auto; }
-  .fact.is-over .dialog { visibility: hidden; }
-  .fact:nth-of-type(2) { grid-row: 4; }
-  .fact:nth-of-type(3) { grid-row: 5; }
-  .fact:nth-of-type(4) { grid-row: 6; }
-  .dialog { padding: 6px 12px 20px; }
-  .window { inset: 0 auto auto 0; width: 100%; }
+  /* Higher than the part of the page that the widget is in. */
+  .window { position: fixed; inset: 8px 4px auto; width: auto; }
+  .features { padding-top: 56px; }
   .install { padding-block: 72px 64px; }
   .terminal { padding: 12px; }
-  .notes dl { grid-template-columns: 1fr; }
+  .columns, .features .columns { grid-template-columns: 1fr; }
 }
 
 @media (min-width: 920px) and (max-height: 799px) {
@@ -355,5 +340,5 @@ footer img { image-rendering: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .terminal p::after, .dialog::after, .story::after { animation: none; }
+  .terminal p::after, .story::after { animation: none; }
 }

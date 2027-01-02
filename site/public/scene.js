@@ -1,5 +1,5 @@
 // The landscape behind the page, drawn dot by dot. `scene.show({ time, bars })` sets the
-// hour (0 dusk, 1 night, 2 dawn) and how full the two bars on the sign are.
+// hour (0 dusk, 1 night, 2 dawn, 3 dusk again) and how full the two bars on the sign are.
 const scene = (() => {
   const canvas = document.getElementById('scene');
   const paper = canvas.getContext('2d', { alpha: false });
@@ -66,8 +66,8 @@ const scene = (() => {
   };
   // Between two hours in twelve steps, like the fades of old games.
   function colorsAt(time) {
-    const from = hours[Math.min(1, Math.floor(time))];
-    const to = hours[hours.indexOf(from) + 1];
+    const from = hours[Math.min(2, Math.floor(time))];
+    const to = hours[(hours.indexOf(from) + 1) % hours.length];
     const share = Math.round((time - hours.indexOf(from)) * 12) / 12;
     const number = (key) => from[key] + (to[key] - from[key]) * share;
     return Object.fromEntries(Object.keys(from).map((key) => {
@@ -111,6 +111,11 @@ const scene = (() => {
     if (usual <= line) return 0;
     return usual - (usual - line < widget - usual ? line : widget);
   }
+  // No stars between the letters of the page.
+  const letters = [...document.querySelectorAll('.top a, .hero h1, .hero p, .hero small')];
+  let lines = [];
+  const isOnLetters = (x, y) => lines.some(([left, top, right, bottom]) => x >= left && x <= right && y >= top && y <= bottom);
+
   function withLift(station, lift) {
     if (!station || !lift) return station;
     const top = Math.max(0, lift);
@@ -191,8 +196,7 @@ const scene = (() => {
     const stars = Math.round((size.width * size.horizon) / 420);
     for (let i = 0; i < stars; i += 1) {
       const [x, y, turn] = [Math.floor(next() * size.width), Math.floor(next() ** 1.4 * size.horizon * .8), Math.floor(next() * 40)];
-      // In the evening none between the letters of the page.
-      if (i / stars > colors.stars || (colors.stars < .3 && x < size.width * .62)) continue;
+      if (i / stars > colors.stars || isOnLetters(x, y)) continue;
       const isBright = (frame + turn) % 40 > 3;
       rect(x, y, 1, 1, isBright ? '#f6ecd8' : '#7d79b0');
       if (i % 13 === 0 && isBright) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) rect(x + dx, y + dy, 1, 1, '#8f8bc4');
@@ -240,6 +244,7 @@ const scene = (() => {
     const [width, height] = [Math.ceil(clientWidth / dot), Math.ceil(clientHeight / dot)];
     const ground = height - Math.round(44 / dot) - 18;
     size = { width, height, ground, horizon: ground - 42, station: width - (width > 180 ? 134 : 130), lift: liftOf(width, ground) };
+    lines = letters.map(({ offsetLeft, offsetTop, offsetWidth, offsetHeight }) => [offsetLeft / dot - 2, offsetTop / dot - 2, (offsetLeft + offsetWidth) / dot + 2, (offsetTop + offsetHeight) / dot + 2]);
     canvas.width = width;
     canvas.height = height;
     canvas.style.width = `${width * dot}px`;

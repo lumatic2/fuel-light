@@ -60,12 +60,16 @@
             <iframe title="{{settingsTitle}}"></iframe>
           </div>
         </div>
-        {{facts}}
         <div class="taskbar">
           <button id="tray" type="button" title="{{tray}}" aria-label="{{tray}}"><img src="{{root}}icon.png" width="32" height="32" alt="" /></button>
           <time id="clock"></time>
         </div>
       </div>
+
+      <section class="features">
+        <dl class="columns">{{features}}
+        </dl>
+      </section>
 
       <section class="install" id="install">
         <h2>{{waysTitle}}</h2>
@@ -92,7 +96,7 @@
 
       <section class="notes">
         <h2>{{notesTitle}}</h2>
-        <dl>{{notes}}
+        <dl class="columns">{{notes}}
         </dl>
       </section>
     </main>

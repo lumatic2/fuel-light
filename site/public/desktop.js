@@ -1,8 +1,7 @@
 // The widget on the page: its own pages with sample numbers. This does for them what the
-// app does, and lets an evening, a night and a morning go by while the page is scrolled.
+// app does, and lets a day go by: the numbers rise in the evening and start again in the morning.
 const byId = (id) => document.getElementById(id);
 const story = document.querySelector('.story');
-const facts = [...document.querySelectorAll('.fact')];
 const pinned = document.querySelector('.pinned');
 const widget = byId('widget');
 const settingsWindow = byId('settings');
@@ -11,48 +10,42 @@ const settingsPage = settingsWindow.querySelector('iframe');
 const isNarrow = () => matchMedia('(max-width: 919px)').matches;
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
 
-// ---- the hour, by how far the page is scrolled
+// ---- the hour: a day takes 40 seconds
 
-// 0 while a fact is still below the screen, 1 when it fills it, 2 when it is gone. On a
-// phone its text is there earlier.
-const passed = (fact) => clamp(1 - fact.getBoundingClientRect().top / innerHeight + (isNarrow() ? .35 : 0), 0, 2);
-const between = (value, from, to) => clamp((value - from) / (to - from), 0, 1);
+const [dusk, evening, night, morning, dawn, today] = [3, 14, 4, 8, 3, 8];
+const wholeDay = dusk + evening + night + morning + dawn + today;
+let seconds = 0;
 
+// How much of the evening, of the morning and of the day after them is over, from 0 to 1.
 function storyNow() {
-  const [colors, account, parts] = facts.map(passed);
+  const at = seconds % wholeDay;
+  const part = (start, length) => clamp((at - start) / length, 0, 1);
   return {
-    evening: between(colors, .4, 1.2),
-    isSwitched: account > .95,
-    morning: between(parts, .3, 1.2),
-    parts: ['claudeModels', 'account'].slice(0, parts > 1.1 ? 2 : parts > .9 ? 1 : 0),
-    mode: parts > 1.3 ? 'left' : 'used'
+    evening: part(dusk, evening),
+    morning: part(dusk + evening + night, morning),
+    today: part(wholeDay - today, today)
   };
 }
 
 const [minute, hour, day] = [60, 3600, 86400];
-function limitsAt({ evening, isSwitched, morning }) {
+function limitsAt({ evening, morning, today }) {
   const [gone, slept] = [evening * 250 * minute, morning * 410 * minute];
   const limit = (usedPercent, resetAfterSeconds) => ({ usedPercent: Math.round(usedPercent), resetAfterSeconds: Math.round(resetAfterSeconds / minute) * minute + 1 });
-  const mine = {
-    accountLabel: 'you@example.com · Max',
-    primary: limit(12 + evening * 84, 4.75 * hour - gone),
-    secondary: limit(38 + evening * 9, 3.6 * day - gone),
-    scoped: [{ label: 'Fable', ...limit(5 + evening * 7, 3.6 * day - gone) }]
-  };
   // In the morning the 5 hours have begun again.
-  const team = {
-    accountLabel: 'team@example.com · Team',
-    primary: morning < .5 ? limit(18, 3.1 * hour - slept) : limit(2, 4.8 * hour),
-    secondary: limit(61, 5.2 * day - slept),
-    scoped: [{ label: 'Fable', ...limit(22, 5.2 * day - slept) }]
-  };
+  const isNew = morning >= .5;
   return {
-    claude: { isConfigured: true, ...(isSwitched ? team : mine) },
+    claude: {
+      isConfigured: true,
+      accountLabel: 'you@example.com · Max',
+      primary: isNew ? limit(2 + today * 10, 4.8 * hour) : limit(12 + evening * 84, 4.75 * hour - gone),
+      secondary: limit(38 + evening * 4, 3.6 * day - gone - slept),
+      scoped: [{ label: 'Fable', ...limit(5 + evening * 3, 3.6 * day - gone - slept) }]
+    },
     codex: {
       isConfigured: true,
       accountEmail: 'you@example.com',
       plan: 'Pro 100',
-      primary: morning < .5 ? limit(8 + evening * 49, 4.9 * hour - gone) : limit(0, 5 * hour),
+      primary: isNew ? limit(today * 8, 4.95 * hour) : limit(8 + evening * 49, 4.9 * hour - gone),
       secondary: limit(24 + evening * 5, 4.65 * day - gone - slept)
     },
     gemini: { isConfigured: true, quotas: [{ label: 'PRO', usedPercent: 12, resetAt: null }, { label: 'FLASH', usedPercent: 3, resetAt: null }] }
@@ -84,10 +77,7 @@ let chosen = {
   alwaysOnTop: true,
   openOnStartup: true
 };
-// What a visitor has set stays; the story changes nothing then.
-let isTouched = false;
 let now = storyNow();
-const settingsNow = () => (isTouched ? chosen : { ...chosen, hidden: now.parts, displayMode: now.mode });
 
 const listeners = {};
 const tell = (event, payload) => listeners[event]?.forEach((run) => run({ payload }));
@@ -101,20 +91,21 @@ function tellIfNew(event, payload) {
 function follow() {
   now = storyNow();
   const limits = limitsAt(now);
-  tellIfNew('settings', settingsNow());
   tellIfNew('widget-state', limits);
-  scene.show({ time: now.evening + now.morning, bars: [limits.claude.primary, limits.claude.secondary].map((limit) => limit.usedPercent / 100) });
-  for (const fact of facts) fact.classList.toggle('is-over', isNarrow() && fact.getBoundingClientRect().bottom < innerHeight - 40);
-  const time = new Date(2026, 0, 1, 19, 10 + Math.round((now.evening * 250 + now.morning * 410) / 10) * 10);
+  scene.show({ time: now.evening + now.morning + now.today, bars: [limits.claude.primary, limits.claude.secondary].map((limit) => limit.usedPercent / 100) });
+  const time = new Date(2026, 0, 1, 19, 10 + Math.round((now.evening * 250 + now.morning * 410 + now.today * 780) / 10) * 10);
   byId('clock').textContent = time.toLocaleTimeString(document.documentElement.lang, { hour: 'numeric', minute: '2-digit' });
 }
 
-let isWaiting = false;
-addEventListener('scroll', () => {
-  if (isWaiting) return;
-  isWaiting = true;
-  requestAnimationFrame(() => { isWaiting = false; follow(); });
-}, { passive: true });
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let isSeen = true;
+  new IntersectionObserver(([entry]) => { isSeen = entry.isIntersecting; }).observe(story);
+  setInterval(() => {
+    if (!isSeen || document.hidden) return;
+    seconds += .25;
+    follow();
+  }, 250);
+}
 
 // ---- the widget's window
 
@@ -122,7 +113,7 @@ const place = { x: 0, y: 0 };
 
 function move(x, y) {
   const home = pinned.getBoundingClientRect();
-  const room = { x: innerWidth - widget.offsetWidth - 8, y: innerHeight - widget.offsetHeight - 52 };
+  const room = { x: innerWidth - widget.offsetWidth - 8, y: Math.min(innerHeight, story.getBoundingClientRect().bottom) - widget.offsetHeight - 52 };
   place.x = clamp(place.x + x, 8 - home.left, Math.max(8, room.x) - home.left);
   place.y = clamp(place.y + y, 8 - home.top, Math.max(8, room.y) - home.top);
   widget.style.translate = `${place.x}px ${place.y}px`;
@@ -142,14 +133,13 @@ function showWidget(isShown) {
 
 const base = new URL('.', document.currentScript?.src ?? document.querySelector('script[src$="desktop.js"]').src);
 const app = {
-  get_settings: settingsNow,
+  get_settings: () => chosen,
   get_initial_state: () => limitsAt(now),
   get_pc: () => pc,
   has_orca: () => false,
   get_update: () => null,
   update_settings({ partial }) {
-    chosen = { ...settingsNow(), ...partial };
-    isTouched = true;
+    chosen = { ...chosen, ...partial };
     fitWidth();
     tellIfNew('settings', chosen);
     return chosen;

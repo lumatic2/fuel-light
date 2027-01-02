@@ -16,6 +16,7 @@ rmSync(here('dist/'), { recursive: true, force: true });
 cpSync(here('public/'), here('dist/'), { recursive: true });
 mkdirSync(here('dist/ko/'));
 
+const columns = (parts) => parts.map(([title, text]) => `\n          <div><dt>${title}</dt><dd>${text}</dd></div>`).join('');
 const plain = (html) => html.replace(/<[^>]*>/g, '');
 const attribute = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 for (const [language, words] of Object.entries(JSON.parse(JSON.stringify(texts).replaceAll('{name}', name)))) {
@@ -31,8 +32,8 @@ for (const [language, words] of Object.entries(JSON.parse(JSON.stringify(texts).
     otherPage: isEnglish ? './ko/' : '../',
     otherLanguage: isEnglish ? 'ko' : 'en',
     otherName: isEnglish ? '한국어' : 'English',
-    facts: words.facts.map(([title, text]) => `<section class="fact"><div class="dialog"><h2>${title}</h2><p>${text}</p></div></section>`).join('\n        '),
-    notes: words.notes.map(([title, text]) => `\n          <div><dt>${title}</dt><dd>${text}</dd></div>`).join(''),
+    features: columns(words.features),
+    notes: columns(words.notes),
     data: JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
